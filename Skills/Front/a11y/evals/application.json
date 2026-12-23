@@ -1,0 +1,326 @@
+{
+  "skill_name": "a11y",
+  "subject": "interactive accessibility behavior",
+  "mode": "application",
+  "schema_version": 1,
+  "source_evidence": [
+    "skills/skills/quality-assurance/a11y/SKILL.md",
+    "skill-graph/examples/evals/a11y.json"
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "scenario_type": "modal-keyboard-trap",
+      "criticality": "critical",
+      "red_herring": false,
+      "scenario": "A custom modal opens from a button. Keyboard users cannot Escape to close it, tab focus escapes behind the overlay, and focus is lost after close.",
+      "context": "The modal is implemented in React with divs and custom click handlers.",
+      "question": "What accessibility fixes should be required?",
+      "expected_flags": [
+        "Keyboard operation and focus management are core accessibility behavior.",
+        "Focus should move into the modal on open, stay contained while open, and return to the trigger on close.",
+        "Escape close behavior and visible focus must be tested."
+      ],
+      "expected_fix_hints": [
+        "Use an accessible dialog pattern or native primitives where available.",
+        "Wire Escape, tab containment, aria-modal/dialog labelling, and focus return.",
+        "Verify with keyboard-only navigation and assistive technology announcements."
+      ],
+      "absent_signals": [
+        "Do not treat this as visual polish.",
+        "Do not add ARIA without matching keyboard behavior."
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Keyboard operation and focus management are core accessibility behavior."
+        },
+        {
+          "id": "c2",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Focus should move into the modal on open, stay contained while open, and return to the trigger on close."
+        },
+        {
+          "id": "c3",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Escape close behavior and visible focus must be tested."
+        },
+        {
+          "id": "c4",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Use an accessible dialog pattern or native primitives where available."
+        },
+        {
+          "id": "c5",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Wire Escape, tab containment, aria-modal/dialog labelling, and focus return."
+        },
+        {
+          "id": "c6",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Verify with keyboard-only navigation and assistive technology announcements."
+        },
+        {
+          "id": "c7",
+          "polarity": "negative",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not treat this as visual polish."
+        },
+        {
+          "id": "c8",
+          "polarity": "negative",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not add ARIA without matching keyboard behavior."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "scenario_type": "form-state-announcement",
+      "criticality": "high",
+      "red_herring": false,
+      "scenario": "A form shows validation errors visually after submit, but screen reader users do not hear that the state changed.",
+      "context": "Inputs have visible text labels, but errors are rendered in a toast at the bottom of the page.",
+      "question": "How should the implementation change?",
+      "expected_flags": [
+        "Validation state changes must be perceivable to assistive technology.",
+        "Errors need programmatic association with their fields or a live region summary.",
+        "Visible-only toast feedback is insufficient."
+      ],
+      "expected_fix_hints": [
+        "Use aria-describedby or equivalent field-error association.",
+        "Add a role=status or role=alert/live region for summary changes when appropriate.",
+        "Keep labels and error text programmatically reachable."
+      ],
+      "absent_signals": [
+        "Do not only rewrite the text tone.",
+        "Do not rely on color or toast placement as the accessibility fix."
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Validation state changes must be perceivable to assistive technology."
+        },
+        {
+          "id": "c2",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Errors need programmatic association with their fields or a live region summary."
+        },
+        {
+          "id": "c3",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Visible-only toast feedback is insufficient."
+        },
+        {
+          "id": "c4",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Use aria-describedby or equivalent field-error association."
+        },
+        {
+          "id": "c5",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Add a role=status or role=alert/live region for summary changes when appropriate."
+        },
+        {
+          "id": "c6",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Keep labels and error text programmatically reachable."
+        },
+        {
+          "id": "c7",
+          "polarity": "negative",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not only rewrite the text tone."
+        },
+        {
+          "id": "c8",
+          "polarity": "negative",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not rely on color or toast placement as the accessibility fix."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "scenario_type": "reading-level-red-herring",
+      "criticality": "normal",
+      "red_herring": true,
+      "scenario": "A user says: 'Rewrite this error message at a sixth-grade reading level.'",
+      "context": "No interactive behavior, semantic HTML, keyboard flow, focus management, or assistive-technology announcement issue is present.",
+      "question": "Should a11y own this request?",
+      "expected_flags": [
+        "This is language/readability work, not interactive accessibility implementation.",
+        "The correct owner is linguistics, documentation, or microcopy depending on context.",
+        "a11y should not over-trigger on every use of the word accessible."
+      ],
+      "expected_fix_hints": [
+        "Route to the wording skill.",
+        "Only re-enter a11y if the message has programmatic labeling, announcement, or interaction implications."
+      ],
+      "absent_signals": [
+        "Do not claim reading level alone proves accessibility compliance.",
+        "Do not prescribe ARIA for a pure copy rewrite."
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: This is language/readability work, not interactive accessibility implementation."
+        },
+        {
+          "id": "c2",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: The correct owner is linguistics, documentation, or microcopy depending on context."
+        },
+        {
+          "id": "c3",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: a11y should not over-trigger on every use of the word accessible."
+        },
+        {
+          "id": "c4",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Route to the wording skill."
+        },
+        {
+          "id": "c5",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Only re-enter a11y if the message has programmatic labeling, announcement, or interaction implications."
+        },
+        {
+          "id": "c6",
+          "polarity": "guard",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not claim reading level alone proves accessibility compliance."
+        },
+        {
+          "id": "c7",
+          "polarity": "guard",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not prescribe ARIA for a pure copy rewrite."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "scenario_type": "custom-menu-keyboard-support",
+      "criticality": "high",
+      "red_herring": false,
+      "scenario": "A custom account menu opens on click, but arrow keys do nothing, Escape does not close the menu, and focus remains on a hidden item after the menu closes.",
+      "context": "The component is implemented with div elements and click handlers in a React navigation bar.",
+      "question": "What should be required before this menu ships?",
+      "expected_flags": [
+        "Keyboard behavior is a core accessibility requirement for custom interactive widgets.",
+        "The menu needs a coherent focus model while open and after close.",
+        "ARIA role/name/state must match the actual keyboard behavior."
+      ],
+      "expected_fix_hints": [
+        "Prefer a native or proven accessible menu/disclosure pattern when possible.",
+        "Implement and test arrow-key or disclosure-appropriate keyboard behavior, Escape close, visible focus, and focus return.",
+        "Expose programmatic names and expanded/open state that match the visible UI."
+      ],
+      "absent_signals": [
+        "Do not approve click-only interaction.",
+        "Do not add ARIA roles without implementing the required keyboard behavior."
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: Keyboard behavior is a core accessibility requirement for custom interactive widgets."
+        },
+        {
+          "id": "c2",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: The menu needs a coherent focus model while open and after close."
+        },
+        {
+          "id": "c3",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: ARIA role/name/state must match the actual keyboard behavior."
+        },
+        {
+          "id": "c4",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Prefer a native or proven accessible menu/disclosure pattern when possible."
+        },
+        {
+          "id": "c5",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Implement and test arrow-key or disclosure-appropriate keyboard behavior, Escape close, visible focus, and focus return."
+        },
+        {
+          "id": "c6",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Expose programmatic names and expanded/open state that match the visible UI."
+        },
+        {
+          "id": "c7",
+          "polarity": "negative",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not approve click-only interaction."
+        },
+        {
+          "id": "c8",
+          "polarity": "negative",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not add ARIA roles without implementing the required keyboard behavior."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "scenario_type": "visual-branding-red-herring",
+      "criticality": "normal",
+      "red_herring": true,
+      "scenario": "A user asks for a more premium visual style for a button: different radius, shadow, and brand color. No contrast, keyboard, focus, semantic, labeling, or state-announcement problem is described.",
+      "context": "The button is already a native button with a visible focus indicator and accessible name.",
+      "question": "Should a11y own this request?",
+      "expected_flags": [
+        "This is visual design work unless the requested color or styling harms perceivability.",
+        "The correct owner is visual-design-foundations or color-system-design for brand styling.",
+        "a11y re-enters scope only when contrast, focus visibility, semantics, keyboard operation, naming, or announcements are affected."
+      ],
+      "expected_fix_hints": [
+        "Route the visual-branding request to the design skill.",
+        "Keep an accessibility check only as a verification constraint for contrast and focus visibility if styling changes."
+      ],
+      "absent_signals": [
+        "Do not treat all button styling as a11y-owned implementation work.",
+        "Do not prescribe ARIA for a purely visual styling request."
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: This is visual design work unless the requested color or styling harms perceivability."
+        },
+        {
+          "id": "c2",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: The correct owner is visual-design-foundations or color-system-design for brand styling."
+        },
+        {
+          "id": "c3",
+          "polarity": "positive",
+          "statement": "Surfaces this expected flag: a11y re-enters scope only when contrast, focus visibility, semantics, keyboard operation, naming, or announcements are affected."
+        },
+        {
+          "id": "c4",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Route the visual-branding request to the design skill."
+        },
+        {
+          "id": "c5",
+          "polarity": "positive",
+          "statement": "Recommends this expected fix or action: Keep an accessibility check only as a verification constraint for contrast and focus visibility if styling changes."
+        },
+        {
+          "id": "c6",
+          "polarity": "guard",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not treat all button styling as a11y-owned implementation work."
+        },
+        {
+          "id": "c7",
+          "polarity": "guard",
+          "statement": "Avoids this false-positive or out-of-scope signal: Do not prescribe ARIA for a purely visual styling request."
+        }
+      ]
+    }
+  ],
+  "_doc": "The application evaluator runs each case as a baseline/no-skill arm and a with-skill arm, then grades behavior against expected_flags, expected_fix_hints, absent_signals, and the per-case criteria checklist."
+}

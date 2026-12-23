@@ -1,0 +1,15 @@
+---
+description: Marketplace security, escrow payments, webhooks, and anti-fraud rules.
+globs: ["**/api/**", "**/actions/**", "**/payments/**", "**/webhooks/**"]
+alwaysApply: false
+---
+
+# Reglas de Seguridad y Pagos Marketplace
+
+Consulta `skills/marketplace-architecture/SKILL.md`.
+
+- Valida todos los payloads de entrada con esquemas estrictos (Zod/Valibot).
+- Aplica verificación de autenticación y autorización (RBAC) en cada endpoint y Server Action.
+- Implementa idempotencia y verificación de firma criptográfica en todos los webhooks de pago (Stripe Connect / MercadoPago).
+- Aplica rate limiting en creación de publicaciones, preguntas, mensajería y login.
+- Registra logs de auditoría para cambios de estado de órdenes, precios y verificaciones KYC.

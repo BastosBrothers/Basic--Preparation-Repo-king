@@ -1,0 +1,15 @@
+---
+description: Technical SEO, metadata, JSON-LD structured data, and semantic URLs for marketplace pages.
+globs: ["**/app/**", "**/pages/**", "**/routes/**"]
+alwaysApply: false
+---
+
+# Reglas de Posicionamiento SEO
+
+Consulta `skills/seo-positioning/SKILL.md`.
+
+- Usa SSR o ISR en todas las páginas públicas (Home, categorías por raza, fichas de caballos, perfiles de criaderos).
+- Genera `<title>`, `<meta name="description">`, Open Graph y `canonical` dinámicos por página.
+- Inyecta JSON-LD (`Product`, `Offer`, `BreadcrumbList`, `WebSite`) en las rutas correspondientes.
+- Aplica `noindex, follow` o `canonical` limpio en combinaciones de filtros facetados múltiples para proteger el crawl budget.
+- Nunca devuelvas 404 inmediato en caballos vendidos: muéstralos como "Ejemplar Vendido" con ejemplares similares.

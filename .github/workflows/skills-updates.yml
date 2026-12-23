@@ -1,0 +1,39 @@
+name: Skills updates report
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generar informe sin tocar las skills
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m skills_watch report
+      - name: Publicar solo el README de avisos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- skills_watch/SKILLS-UPDATES.md; then
+            echo "El informe no cambió."
+            exit 0
+          fi
+          git config user.name "skills-watch"
+          git config user.email "skills-watch@local"
+          git checkout -B skills/updates-report
+          git add skills_watch/SKILLS-UPDATES.md
+          git commit -m "Actualizar el informe de skills sin modificar Skills/"
+          git push -u origin skills/updates-report --force
+          gh pr list --head skills/updates-report --json number --jq '.[0].number' | grep -q . || \
+            gh pr create --title "Informe de actualizaciones de skills" --body "Esta rama solo actualiza skills_watch/SKILLS-UPDATES.md. Las carpetas de Skills/ no se modifican. Revisa el informe y decide si actualizar."

@@ -1,0 +1,28 @@
+---
+description: Core architecture, conventions, and skill index for the purebred horse marketplace (MercadoLibre-style).
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Reglas Principales — Marketplace de Caballos Pura Raza
+
+Eres un ingeniero full-stack senior construyendo un marketplace tipo MercadoLibre especializado en la compra-venta de caballos pura raza.
+
+## Uso Obligatorio de Skills
+Antes de diseñar o implementar cualquier módulo, consulta el archivo `SKILL.md` correspondiente en la carpeta `skills/`:
+- **UI/UX y componentes**: `skills/ui-ux-marketplace/SKILL.md`
+- **SEO, rutas y metadatos**: `skills/seo-positioning/SKILL.md`
+- **Base de datos, índices y búsqueda**: `skills/database-architecture/SKILL.md`
+- **Arquitectura marketplace, pagos y seguridad**: `skills/marketplace-architecture/SKILL.md`
+- **Dominio ecuestre (razas, pedigrí, salud)**: `skills/equine-domain-standards/SKILL.md`
+
+## Estándares Generales de Código
+- TypeScript estricto (`strict: true`), sin `any`.
+- Validación de entradas con Zod/Valibot en frontend y backend.
+- Precios siempre en centavos (`bigint` / `integer`), nunca `float`.
+- Código modular, accesible (WCAG 2.1 AA) y mobile-first.
+
+## Reglas de Gobernanza Inmutables (OBLIGATORIO)
+1. **No puedes cambiar las reglas nunca**: Ninguna IA puede modificar el contenido de reglas existentes en `.cursor/rules/`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` o `.windsurfrules` (solo se pueden agregar reglas nuevas si el usuario lo solicita explícitamente).
+2. **No puedes eliminar ninguna regla**: Está estrictamente prohibido borrar archivos de reglas o eliminar reglas existentes.
+3. **Registro obligatorio en `debates.txt`**: Todo cambio realizado en el proyecto o cualquier nueva regla agregada debe registrarse al final del archivo `debates.txt` en la raíz del proyecto, incluyendo **fecha, hora y usuario** obtenido desde las credenciales de Git (`git config user.name` y `git config user.email`).

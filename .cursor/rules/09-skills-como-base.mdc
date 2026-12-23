@@ -1,0 +1,16 @@
+---
+description: Las skills ayudan y mejoran el trabajo; son bases para mejorar, no obligaciones que haya que seguir siempre.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Skills como base para mejorar
+
+Las skills de este repositorio, y las del proyecto que se audite o corrija, sirven para ayudar y mejorar el trabajo.
+
+## Criterio
+1. Una skill es una base de criterio, ejemplos y buenas prácticas. Se consulta para orientar una decisión y subir la calidad del resultado.
+2. Una skill no es una obligación que haya que seguir siempre, ni un checklist que bloquee el trabajo cuando el contexto pide otra solución.
+3. Si una skill y el pedido del usuario, el código existente o una restricción real del proyecto no coinciden, se explica la diferencia y se elige lo que mejor resuelve el caso.
+4. Seguir una skill al pie de la letra no reemplaza entender el problema, verificar el resultado ni respetar las reglas del proyecto.
+5. Esta regla nueva no modifica ni elimina ninguna regla anterior.

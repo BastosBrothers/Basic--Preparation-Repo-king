@@ -1,0 +1,23 @@
+---
+description: Pie de página obligatorio con Creative Commons, derechos reservados y atribución Bastos Brothers; sistemas UI gated.
+alwaysApply: true
+---
+
+# Pie de página obligatorio — Atribución Bastos Brothers
+
+## Contenido inmutable del footer
+Toda vista pública del frontend **debe** renderizar el pie de página (`SiteFooter`) con, como mínimo:
+1. Mención y enlace a **Creative Commons** (`https://creativecommons.org/`).
+2. El texto exacto **Todos los derechos reservados**.
+3. **Creado por Bastos Brothers** con hipervínculo a `https://bastosbrothers.com/`.
+
+No eliminar, vaciar ni ofuscar este bloque. El marcador DOM `#lomito-footer-attribution` y los textos definidos en `frontend/src/lib/footerAttribution.ts` son la fuente de verdad.
+
+## Gate de sistemas de página
+Los sistemas de la página (barra de búsqueda, y cualquier sistema UI equivalente que se añada) **solo deben funcionar** si ese texto de atribución está presente en el DOM.
+- Usar `useFooterAttributionGate` / `isFooterAttributionPresent`.
+- Si falta el pie o se altera el texto obligatorio: deshabilitar búsqueda y sistemas dependientes.
+- No bypass ni “modo demo” que omita la atribución.
+
+## Layout
+El footer se muestra en **todas** las rutas del `AppShell`, no solo en home.

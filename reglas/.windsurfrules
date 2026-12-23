@@ -1,0 +1,16 @@
+# Windsurf Rules — Marketplace de Caballos Pura Raza
+
+Sigue siempre las directrices en `AGENTS.md` y consulta las skills en `skills/` antes de generar o modificar código:
+- `skills/ui-ux-marketplace/SKILL.md`
+- `skills/seo-positioning/SKILL.md`
+- `skills/database-architecture/SKILL.md`
+- `skills/marketplace-architecture/SKILL.md`
+- `skills/equine-domain-standards/SKILL.md`
+
+## Reglas de Gobernanza Inmutables
+1. No puedes cambiar las reglas nunca.
+2. No puedes eliminar ninguna regla.
+3. Todo lo que se haga en el proyecto o nuevas reglas debe registrarse en `debates.txt` con fecha, hora y usuario (credenciales de Git).
+
+## Grafo local (instrucción común)
+Antes de explorar el proyecto, consulta el grafo con `py -3 -m grafo` y sigue `grafo/SKILL.md`. El grafo orienta. Si vas a editar o citar un archivo, o a ver un PDF, una imagen o un video, relee el original.

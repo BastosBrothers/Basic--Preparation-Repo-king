@@ -1,0 +1,30 @@
+---
+description: debates.txt debe registrar IP del dispositivo editor además del perfil Git.
+alwaysApply: true
+---
+
+# Registro en debates.txt — IP del dispositivo
+
+Complementa la gobernanza de `debates.txt` (fecha, hora y usuario Git). **No reemplaza** esas reglas; las amplía.
+
+## Obligatorio en cada entrada nueva
+Además de `git config user.name` y `git config user.email`, cada registro en `debates.txt` debe incluir la **IP del dispositivo** desde el que se edita.
+
+Formato mínimo de línea de cabecera:
+
+```text
+[YYYY-MM-DD HH:mm:ss ±ZZ:ZZ] | Usuario: <git-name> <git-email> | IP dispositivo: <ipv4-local>
+```
+
+Si se puede obtener la IP pública del mismo dispositivo/red, agregarla así:
+
+```text
+| IP dispositivo: <ipv4-local> (local) / <ipv4-publica> (pública)
+```
+
+## Cómo obtenerla (Windows / PowerShell)
+- Local: adaptador IPv4 activo distinto de `127.0.0.1` (p. ej. `Get-NetIPAddress -AddressFamily IPv4`).
+- Pública (opcional pero recomendada): servicio externo confiable (p. ej. `api.ipify.org`) con timeout corto; si falla, registrar solo la local y anotar `pública: n/d`.
+
+## Alcance
+Aplica a **todo** cambio de proyecto y a **toda** regla nueva registrada en `debates.txt` a partir de la adopción de esta regla.

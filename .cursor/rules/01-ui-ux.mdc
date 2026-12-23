@@ -1,0 +1,15 @@
+---
+description: UI/UX standards for marketplace components, search filters, cards, galleries, and pedigree trees.
+globs: ["**/*.tsx", "**/*.jsx", "**/*.css"]
+alwaysApply: false
+---
+
+# Reglas UI/UX — Marketplace Ecuestre
+
+Consulta `skills/ui-ux-marketplace/SKILL.md` y `skills/equine-domain-standards/SKILL.md`.
+
+- Diseña siempre **mobile-first** con objetivos táctiles >= 44px.
+- Usa `aspect-ratio` fijo en tarjetas e imágenes de caballos para garantizar **CLS = 0**.
+- Incluye siempre estados de carga (skeletons), estados vacíos útiles y manejo de errores.
+- En fichas de caballos (PDP), prioriza: galería foto/video, precio y CTA sticky, ficha técnica, árbol genealógico (pedigrí), badges de verificación veterinaria y sección de Preguntas y Respuestas.
+- Cumple accesibilidad WCAG 2.1 AA (contraste >= 4.5:1, navegación por teclado, `alt` descriptivo).

@@ -1,0 +1,13 @@
+---
+description: Los agentes consultan el grafo local antes de releer el proyecto y releen el original para editar o citar.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Grafo local para agentes
+
+Antes de explorar el proyecto, consulta el grafo con `py -3 -m grafo query`, `path`, `impact` o `status`. Sigue `grafo/SKILL.md`.
+
+El grafo orienta y se refresca solo si cambió el hash de un archivo, incluso sin commit. Para editar, citar una línea o un literal, ver un PDF, una imagen o un video, o cuando `semantic` esté pendiente, relee el archivo original. Esa lectura sigue permitida.
+
+Esta regla nueva no modifica ni elimina ninguna regla anterior.

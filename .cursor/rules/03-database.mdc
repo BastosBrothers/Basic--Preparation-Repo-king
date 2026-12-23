@@ -1,0 +1,16 @@
+---
+description: High-performance database schema, indexing, pagination, and search rules.
+globs: ["**/prisma/**", "**/drizzle/**", "**/db/**", "**/database/**", "**/*.sql"]
+alwaysApply: false
+---
+
+# Reglas de Base de Datos Óptima y Rápida
+
+Consulta `skills/database-architecture/SKILL.md`.
+
+- Usa PostgreSQL como fuente de verdad; almacena precios en centavos (`BIGINT`).
+- Crea índices compuestos para filtros frecuentes (`status`, `breed_id`, `price_cents`, `created_at`).
+- Usa paginación por cursor (keyset pagination) en listados, evitando `OFFSET` profundo.
+- Evita consultas N+1 usando `JOIN` o batching al traer medios y vendedores.
+- Nunca guardes imágenes, videos ni PDFs veterinarios en la base de datos: usa Object Storage (S3/R2/Blob) + CDN.
+- Sincroniza publicaciones activas con un motor de búsqueda facetada (Meilisearch/Typesense) para filtros en < 20ms.
