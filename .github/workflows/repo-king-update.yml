@@ -1,0 +1,63 @@
+name: Basic--Preparation-Repo-king — Actualización automática (BastosBrothers.sa)
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-repo-king:
+    if: github.repository != 'BastosBrothers/Basic--Preparation-Repo-king'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar y aplicar última versión de Basic--Preparation-Repo-king
+        id: rk
+        env:
+          REPO_KING_TOKEN: ${{ secrets.REPO_KING_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -B -m repo_king update --no-workflows --text
+          if git status --porcelain | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar actualización automática
+        if: steps.rk.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf grafo/out grafo-out grafo/__pycache__ repo_king/__pycache__
+          git config user.name "repo-king-bot"
+          git config user.email "repo-king-bot@bastosbrothers.sa"
+          git checkout -B repo-king/update
+          git add repo_king/ grafo/ Skills/ skills_watch/ docs/debates-registro.md .cursor/ .vscode/ .mcp.json .gitignore .github/copilot-instructions.md AGENTS.md CLAUDE.md GEMINI.md .windsurfrules reglas/ reglas-respaldo.lock.md || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios rastreables para publicar."
+            exit 0
+          fi
+          git commit -m "Actualiza Basic--Preparation-Repo-king a la última versión (BastosBrothers.sa)"
+          git push -u origin repo-king/update --force
+          PR_NUM=$(gh pr list --head repo-king/update --json number --jq '.[0].number')
+          if [ -z "$PR_NUM" ]; then
+            gh pr create \
+              --title "Actualizar Basic--Preparation-Repo-king a la última versión" \
+              --body "Actualización automática generada desde **BastosBrothers/Basic--Preparation-Repo-king**. No toca código propio del proyecto ni genera historial de grafo."
+            PR_NUM=$(gh pr list --head repo-king/update --json number --jq '.[0].number')
+          fi
+          if [ -n "$PR_NUM" ]; then
+            gh pr merge "$PR_NUM" --squash --delete-branch --auto || gh pr merge "$PR_NUM" --squash --delete-branch || true
+          fi

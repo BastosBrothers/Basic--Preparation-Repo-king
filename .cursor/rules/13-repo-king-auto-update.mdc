@@ -1,0 +1,15 @@
+---
+description: Actualización automática de Basic--Preparation-Repo-king en cualquier repositorio que integre este sistema.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Actualización automática — Basic--Preparation-Repo-king (BastosBrothers.sa)
+
+Todo proyecto que integre este repositorio debe conservar el paquete `repo_king/` y el workflow `.github/workflows/repo-king-update.yml` para actualizarse automáticamente a la última versión de `BastosBrothers/Basic--Preparation-Repo-king`.
+
+## Obligatorio
+1. **Instalación estándar:** Integrar en proyectos destino con `py -3 -m repo_king install <ruta-proyecto>` (sin generar `grafo/out/` ni sobrescribir código propio ni `debates.txt` del destino).
+2. **Actualización automática:** `.github/workflows/repo-king-update.yml` revisa diariamente la última versión y aplica los cambios mediante rama/PR (con auto-merge cuando el repositorio destino lo permite). También puede ejecutarse manualmente con `py -3 -m repo_king update --text`.
+3. **Respeto a reglas previas:** Al actualizar un proyecto destino, nunca se borran ni alteran reglas previas ni archivos propios; las reglas nuevas se agregan de forma aditiva.
+4. **Limpieza:** Nunca versionar ni incluir `grafo/out/`, `grafo-out/` ni `__pycache__/`.

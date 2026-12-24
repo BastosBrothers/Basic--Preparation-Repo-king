@@ -34,3 +34,6 @@ Antes de escribir o modificar código, ejecuta `py -3 -m grafo check "<tarea>"` 
 
 ## Bastos Graph Memory — Limpieza del historial antes de subir (BastosBrothers.sa)
 Este repositorio se utiliza para integrarse en otros proyectos. Si se llega a usar **Bastos Graph Memory** aquí, antes de hacer commit, subir cambios o copiarlo a otro proyecto, se debe borrar siempre todo historial, índice y caché generado (`grafo/out/`, `grafo-out/` y `grafo/__pycache__/`). Detalle: `.cursor/rules/12-bastos-graph-memory-limpieza-subida.mdc`.
+
+## Actualización automática de Basic--Preparation-Repo-king (BastosBrothers.sa)
+Todo proyecto que integre este repositorio usa `py -3 -m repo_king install <ruta>` y conserva `repo_king/` junto a `.github/workflows/repo-king-update.yml` para actualizarse automáticamente a la versión más reciente desde `BastosBrothers/Basic--Preparation-Repo-king` (o manualmente con `py -3 -m repo_king update --text`). Detalle: `.cursor/rules/13-repo-king-auto-update.mdc`.
