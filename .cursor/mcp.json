@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "bastos-graph-memory": {
+      "command": "py",
+      "args": [
+        "-3",
+        "-m",
+        "grafo",
+        "mcp"
+      ]
+    }
+  }
+}

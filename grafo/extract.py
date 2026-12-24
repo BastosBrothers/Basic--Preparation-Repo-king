@@ -26,12 +26,17 @@ MD_LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 HTML_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 HTML_HREF_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""", re.IGNORECASE)
 CSS_IMPORT_RE = re.compile(r"""@import\s+(?:url\()?['"]?([^'")\s]+)""", re.IGNORECASE)
+SHORTCUT_COMMENT_RE = re.compile(
+    r"(?:^|[ \t;)\]}])(?:#|//|/\*|--|<!--)\s*(shortcut):\s*(.+?)(?:\s*(?:\*/|-->))?\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+DOC_SUFFIXES = {".md", ".markdown", ".txt", ".rst", ".mdc"}
 TEXT_LIMIT = 12_000
 
 
 def read_text(path: Path) -> str:
     raw = path.read_bytes()
-    for encoding in ("utf-8", "utf-8-sig", "latin-1"):
+    for encoding in ("utf-8-sig", "utf-8", "latin-1"):
         try:
             return raw.decode(encoding)
         except UnicodeDecodeError:
@@ -126,6 +131,8 @@ def extract_file(root: Path, rel: str, kind: str) -> tuple[list[Node], list[Edge
         _extract_json(rel, text, nodes, edges, file_id)
     else:
         _extract_links(root, rel, text, edges, file_id)
+    if suffix not in DOC_SUFFIXES:
+        _extract_shortcuts(rel, text, nodes, edges, file_id)
     return nodes, edges
 
 
@@ -406,3 +413,33 @@ def _extract_links(root: Path, rel: str, text: str, edges: list[Edge], file_id: 
         target = _resolve_local(root, rel, match.group(2))
         if target:
             edges.append(edge(file_id, f"file:{target}", "links", "EXTRACTED", rel))
+
+
+def _extract_shortcuts(rel: str, text: str, nodes: list[Node], edges: list[Edge], file_id: str) -> None:
+    for match in SHORTCUT_COMMENT_RE.finditer(text):
+        line = text.count("\n", 0, match.start()) + 1
+        marker = match.group(1).lower()
+        body = match.group(2).strip()
+        if not body:
+            continue
+        if "," in body:
+            ceiling, upgrade = [part.strip() for part in body.split(",", 1)]
+        else:
+            ceiling, upgrade = body, ""
+        shortcut_id = f"shortcut:{rel}:{line}"
+        nodes.append(
+            {
+                "id": shortcut_id,
+                "kind": "shortcut",
+                "label": f"{marker}: {clip(body, 160)}",
+                "path": rel,
+                "line": line,
+                "text": body,
+                "marker": marker,
+                "ceiling": ceiling,
+                "upgrade": upgrade,
+                "no_trigger": not bool(upgrade),
+                "semantic": "skipped",
+            }
+        )
+        edges.append(edge(file_id, shortcut_id, "contains", "EXTRACTED", rel, line=line))

@@ -8,7 +8,7 @@ from typing import Any
 
 from grafo.paths import graph_path, manifest_path, out_dir
 
-GRAPH_VERSION = 3
+GRAPH_VERSION = 4
 
 
 def empty_graph() -> dict[str, Any]:
@@ -58,7 +58,19 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
+def ensure_out_dir(root: Path) -> Path:
+    target = out_dir(root)
+    target.mkdir(parents=True, exist_ok=True)
+    gitignore = target / ".gitignore"
+    if not gitignore.exists():
+        try:
+            gitignore.write_text("*\n", encoding="utf-8")
+        except OSError:
+            pass
+    return target
+
+
 def save_state(root: Path, graph: dict[str, Any], manifest: dict[str, Any]) -> None:
-    out_dir(root).mkdir(parents=True, exist_ok=True)
+    ensure_out_dir(root)
     save_json(graph_path(root), graph)
     save_json(manifest_path(root), manifest)

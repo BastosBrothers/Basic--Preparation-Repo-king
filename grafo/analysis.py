@@ -108,7 +108,7 @@ def outline(graph: dict[str, Any], file_path: str) -> dict[str, Any]:
         path = str(node.get("path") or "").replace("\\", "/")
         if path.lower() != needle and not path.lower().endswith("/" + needle) and Path(path).name.lower() != needle:
             continue
-        if node.get("kind") in SYMBOL_KINDS | {"route", "heading", "pdf_page", "transcript_segment"}:
+        if node.get("kind") in SYMBOL_KINDS | {"route", "heading", "pdf_page", "transcript_segment", "shortcut"}:
             items.append(
                 {
                     "kind": node.get("kind"),

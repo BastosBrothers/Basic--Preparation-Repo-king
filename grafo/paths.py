@@ -42,5 +42,9 @@ def semantic_dir(root: Path) -> Path:
     return out_dir(root) / "semantic"
 
 
+def mode_path(root: Path) -> Path:
+    return out_dir(root) / "mode.json"
+
+
 def posix_rel(root: Path, path: Path) -> str:
     return path.resolve().relative_to(root.resolve()).as_posix()

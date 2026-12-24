@@ -1,4 +1,4 @@
-"""Servidor MCP mínimo por stdio para las mismas consultas del CLI."""
+"""Servidor MCP mínimo por stdio de Bastos Graph Memory — BastosBrothers.sa."""
 
 from __future__ import annotations
 
@@ -7,10 +7,13 @@ import sys
 from typing import Any
 
 from grafo.analysis import architecture, calls, change_impact, dead_code, outline, routes, schema, snippet
+from grafo.install import restore_rules
 from grafo.paths import find_root
+from grafo.policy import audit_context, check_task, debt_ledger, execution_mode, review_context
 from grafo.query import impact, path_between, query_graph
 from grafo.refresh import ensure_fresh, refresh
 from grafo.store import load_graph, load_manifest
+from grafo.updater import run_update
 
 TOOLS = [
     {"name": "status", "description": "Estado y frescura del grafo"},
@@ -25,6 +28,46 @@ TOOLS = [
     {"name": "architecture", "description": "Resumen de arquitectura"},
     {"name": "schema", "description": "Conteo de nodos y aristas"},
     {"name": "changes", "description": "Impacto de los archivos reindexados en esta consulta"},
+    {
+        "name": "mode",
+        "description": "Consulta o cambia el nivel de Bastos Graph Memory (lite, full, ultra, off) y devuelve la escalera de decisión",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"level": {"type": "string", "enum": ["lite", "full", "ultra", "off"]}},
+        },
+    },
+    {
+        "name": "check",
+        "description": "Verificación previa de Bastos Graph Memory antes de escribir código: busca código reutilizable, alcance de llamadores/impacto y atajos shortcut: activos",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "task": {"type": "string"},
+                "target": {"type": "string"},
+                "limit": {"type": "integer"},
+            },
+            "required": ["task"],
+        },
+    },
+    {
+        "name": "debt",
+        "description": "Registro de deuda de comentarios shortcut: (o un marcador personalizado)",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"marker": {"type": "string"}},
+        },
+    },
+    {
+        "name": "review",
+        "description": "Contexto de Bastos Graph Memory para revisión: cambios, llamadores externos fuera del diff, código muerto y atajos",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"files": {"type": "array", "items": {"type": "string"}}},
+        },
+    },
+    {"name": "audit", "description": "Mapa completo de Bastos Graph Memory: arquitectura, rutas, código muerto, deuda, duplicados y funciones largas"},
+    {"name": "restore_rules", "description": "Verifica y repone cualquier regla faltante o borrada de Bastos Graph Memory desde el respaldo oficial"},
+    {"name": "update_check", "description": "Consulta si hay una nueva versión de Bastos Graph Memory en el repositorio oficial (solo lectura)"},
 ]
 
 
@@ -35,6 +78,13 @@ def _fresh_graph() -> tuple[Any, dict[str, Any], dict[str, Any]]:
 
 
 def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    if name == "mode":
+        level = arguments.get("level")
+        return execution_mode(find_root(), level=None if level is None else str(level))
+    if name == "restore_rules":
+        return restore_rules(find_root())
+    if name == "update_check":
+        return run_update(find_root(), check_only=True)
     root, freshness, graph = _fresh_graph()
     if name == "status":
         manifest = load_manifest(root)
@@ -67,6 +117,24 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return schema(graph)
     if name == "changes":
         return change_impact(graph, list(freshness.get("updated") or freshness.get("changed") or []))
+    if name == "check":
+        target = arguments.get("target")
+        limit = int(arguments.get("limit") or 8)
+        return check_task(root, graph, str(arguments.get("task") or ""), target=None if target is None else str(target), limit=limit)
+    if name == "debt":
+        marker = arguments.get("marker")
+        return debt_ledger(root, graph, marker=None if marker is None else str(marker))
+    if name == "review":
+        raw_files = arguments.get("files")
+        files = [str(item) for item in raw_files] if isinstance(raw_files, list) else None
+        return review_context(
+            root,
+            graph,
+            files=files,
+            fallback_changed=list(freshness.get("updated") or freshness.get("changed") or []),
+        )
+    if name == "audit":
+        return audit_context(root, graph)
     if name == "build":
         return refresh(root, semantic=bool(arguments.get("semantic")))
     raise RuntimeError(f"herramienta desconocida: {name}")
@@ -91,7 +159,7 @@ def serve() -> int:
                 {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "grafo", "version": "1.1.0"},
+                    "serverInfo": {"name": "Bastos Graph Memory", "version": "1.3.0", "vendor": "BastosBrothers.sa"},
                 },
             )
         elif method == "notifications/initialized":

@@ -1,3 +1,5 @@
-"""Grafo local del proyecto para agentes de IA."""
+"""Bastos Graph Memory — BastosBrothers.sa."""
 
-__version__ = "1.0.0"
+__project__ = "Bastos Graph Memory"
+__author__ = "BastosBrothers.sa"
+__version__ = "1.3.0"

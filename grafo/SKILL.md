@@ -1,13 +1,13 @@
 ---
-name: grafo-local
-description: Consulta el grafo local del proyecto antes de releer el repositorio entero. Relee el archivo original cuando hay que editarlo, citarlo o ver un PDF, una imagen o un video.
+name: bastos-graph-memory
+description: Bastos Graph Memory (BastosBrothers.sa) — consulta el grafo local del proyecto antes de releer el repositorio entero. Relee el archivo original cuando hay que editarlo, citarlo o ver un PDF, una imagen o un video.
 ---
 
-# Grafo local para agentes
+# Bastos Graph Memory — BastosBrothers.sa
 
-Usa este grafo para orientarte. No sustituye la lectura del archivo cuando vas a cambiarlo o citarlo.
+Usa **Bastos Graph Memory** para orientarte. No sustituye la lectura del archivo cuando vas a cambiarlo o citarlo.
 
-Todo lo de esta herramienta vive en `grafo/`. El índice generado queda en `grafo/out/` y no se versiona.
+Todo el código de **Bastos Graph Memory** vive en `grafo/`. El índice generado queda en `grafo/out/` y no se versiona.
 
 ## Cuándo consultar
 
@@ -26,12 +26,27 @@ py -3 -m grafo snippet "simbolo"
 py -3 -m grafo architecture
 py -3 -m grafo schema
 py -3 -m grafo changes
+py -3 -m grafo mode [lite|full|ultra|off]
+py -3 -m grafo check "tarea" --target "simbolo-o-archivo"
+py -3 -m grafo review [--file "archivo"]
+py -3 -m grafo audit
+py -3 -m grafo debt [--marker "palabra"]
+py -3 -m grafo restore-rules
+py -3 -m grafo update [--check]
 ```
 
-En Windows también sirve `grafo/grafo.cmd` con los mismos argumentos.
-El servidor MCP se abre con `py -3 -m grafo mcp`.
+En Windows también sirve `grafo/grafo.cmd` y en macOS/Linux `grafo/grafo.sh`.
+El servidor MCP se abre con `py -3 -m grafo mcp` y expone todas las herramientas anteriores.
 
-Cada consulta recalcula hashes. Si un archivo cambió, aunque no haya commit, el CLI reindexa solo ese archivo y responde con `fresh` y `updated`.
+## Modo de cambio mínimo completo
+
+Antes de escribir o modificar código, ejecuta `py -3 -m grafo check` (o la herramienta MCP `check` de **Bastos Graph Memory**) y sigue `grafo/guides/SKILL.md`:
+- reutiliza primero lo que el grafo ya encuentra en el repositorio;
+- mide impacto y llamadores externos antes de editar;
+- escribe el mínimo código completo sin recortar seguridad, validación, manejo de errores ni accesibilidad;
+- documenta atajos deliberados con `shortcut: <límite>, <cuándo mejorar>` para que `grafo debt` los rastree.
+
+Guías dedicadas: `grafo/guides/REVIEW.md`, `grafo/guides/AUDIT.md` y `grafo/guides/DEBT.md`.
 
 ## Cuándo releer el original
 
@@ -46,8 +61,6 @@ Abre el archivo, la página del PDF, la imagen o el tramo de video cuando:
 - el usuario pide inspeccionar un archivo;
 - `snippet` ya relee el original, y esa lectura es la fuente para citar.
 
-El grafo indica la ruta. La lectura del original sigue disponible y es obligatoria en esos casos.
-
 ## Construcción
 
 ```text
@@ -55,4 +68,7 @@ py -3 -m grafo build
 py -3 -m grafo build --semantic
 ```
 
-`build` arma el índice estructural, incluidas funciones, clases, métodos, llamadas, imports y rutas. `--semantic` interpreta solo los PDF, imágenes, audio, video y documentos cuyo hash cambió. Si no hay modelo, esos nodos quedan en `semantic: pending` y hay que releer el original.
+`build` arma el índice estructural, incluidas funciones, clases, métodos, llamadas, imports, rutas y comentarios `shortcut:`. `--semantic` interpreta solo los PDF, imágenes, audio, video y documentos cuyo hash cambió.
+
+---
+**Bastos Graph Memory** — Propiedad de **BastosBrothers.sa**.

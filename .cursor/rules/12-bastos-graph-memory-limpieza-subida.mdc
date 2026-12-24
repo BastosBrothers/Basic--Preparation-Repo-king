@@ -1,0 +1,17 @@
+---
+description: Bastos Graph Memory (BastosBrothers.sa) — borrar historial, índice y caché del grafo antes de subir o integrar en otros proyectos.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Bastos Graph Memory — Limpieza del historial antes de subir (BastosBrothers.sa)
+
+Este repositorio sirve como base para integrarse en otros proyectos. **Bastos Graph Memory** reemplaza el grafo anterior; sus archivos generados nunca deben versionarse ni viajar a proyectos destino.
+
+## Obligatorio antes de subir o integrar
+1. **Borrar historial e índice generado del grafo:** Si **Bastos Graph Memory** se ejecuta en este repositorio, antes de hacer commit, push o copiar el proyecto a otro repositorio, se deben eliminar por completo las carpetas de salida y caché generadas:
+   - `grafo/out/` (`graph.json`, `manifest.json`, `build.lock`, `mode.json`, `semantic/`)
+   - `grafo-out/` (si existiera)
+   - `grafo/__pycache__/` y cualquier `__pycache__/` generado dentro de `grafo/`
+2. **No versionar artefactos del grafo:** Verificar con `git status` que ningún archivo generado del grafo quede rastreado ni pendiente de subir. El índice se regenera localmente en cada proyecto destino cuando sea necesario.
+3. **Respeto a reglas previas:** Esta regla nueva amplía la gobernanza sin modificar ni eliminar ninguna regla anterior.

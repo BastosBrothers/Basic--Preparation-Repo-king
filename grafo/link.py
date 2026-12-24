@@ -2,30 +2,33 @@
 
 from __future__ import annotations
 
+import posixpath
 from pathlib import Path
 from typing import Any
 
 
 def _module_candidates(module: str, current_rel: str, level: int = 0) -> list[str]:
-    module = module.strip()
-    if module.startswith("."):
+    module = module.strip().replace("\\", "/")
+    base = Path(current_rel).parent
+    if module.startswith(("./", "../")) or module in {".", ".."} and level == 0:
+        joined = posixpath.normpath(posixpath.join(base.as_posix(), module))
+        if joined == "." or joined.startswith(".."):
+            return []
+        return _expand(joined)
+    if module.startswith(".") and level == 0:
         level = len(module) - len(module.lstrip("."))
         module = module.lstrip(".")
-    parts = [part for part in module.replace("\\", "/").split("/") if part and part != "."]
-    base = Path(current_rel).parent
+    parts = [part for part in module.replace(".", "/").split("/") if part and part != "."]
     if level:
         for _ in range(max(level - 1, 0)):
             base = base.parent
         prefix = base.as_posix()
         stem = "/".join([prefix, *parts]) if prefix != "." else "/".join(parts)
-    elif module.startswith("."):
-        stem = (base / module).as_posix()
-    else:
-        stem = module.replace(".", "/")
-        # También probar relativo al archivo actual, por imports tipo ./mod
-        local = (base / module).as_posix()
-        return _expand(stem) + _expand(local)
-    return _expand(stem)
+        return _expand(posixpath.normpath(stem)) if stem else []
+    stem = module.replace(".", "/")
+    # También probar relativo al archivo actual, por imports tipo ./mod o alias simples
+    local = posixpath.normpath(posixpath.join(base.as_posix(), module))
+    return _expand(stem) + ([] if local.startswith("..") else _expand(local))
 
 
 def _expand(stem: str) -> list[str]:

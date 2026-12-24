@@ -24,7 +24,7 @@ def _drop_missing_targets(graph: dict[str, Any]) -> None:
     kept: list[dict[str, Any]] = []
     for edge in graph["edges"]:
         target = str(edge.get("target") or "")
-        if target.startswith(("file:", "symbol:", "heading:", "pdfpage:", "segment:", "concept:")) and target not in ids:
+        if target.startswith(("file:", "symbol:", "heading:", "pdfpage:", "segment:", "concept:", "shortcut:")) and target not in ids:
             continue
         kept.append(edge)
     graph["edges"] = kept

@@ -1,4 +1,4 @@
-"""CLI único para todos los agentes."""
+"""CLI único de Bastos Graph Memory — BastosBrothers.sa."""
 
 from __future__ import annotations
 
@@ -9,12 +9,15 @@ from pathlib import Path
 from typing import Any
 
 from grafo.analysis import architecture, calls, change_impact, dead_code, outline, routes, schema, snippet
+from grafo.install import install_into, restore_rules
 from grafo.mcp import serve
 from grafo.paths import find_root
+from grafo.policy import LEVELS, audit_context, check_task, debt_ledger, execution_mode, review_context
 from grafo.query import impact, path_between, query_graph
 from grafo.refresh import ensure_fresh, refresh
 from grafo.semantic import detect_backend
 from grafo.store import load_graph, load_manifest
+from grafo.updater import run_update
 
 
 def _print(data: dict[str, Any], as_text: bool) -> None:
@@ -61,6 +64,93 @@ def _as_text(data: dict[str, Any]) -> str:
         lines.append(f"routes: {data.get('count')}")
         for item in data.get("routes") or []:
             lines.append(f"- {item.get('path')}:{item.get('line')} {item.get('label')}")
+    elif data.get("command") == "mode":
+        lines = [
+            f"project: {data.get('project')} ({data.get('vendor')})",
+            f"mode: {data.get('mode')} (active={data.get('active')}, source={data.get('source')})",
+            f"behavior: {data.get('behavior')}",
+        ]
+        for step in data.get("ladder") or []:
+            lines.append(f"  {step}")
+    elif data.get("command") == "restore-rules":
+        lines = [
+            f"project: {data.get('project')} ({data.get('vendor')})",
+            f"restored ({data.get('count')}): {', '.join(data.get('restored') or []) or 'ninguna (todo íntegro)'}",
+            f"backup: {data.get('backup')}",
+        ]
+    elif data.get("command") == "update":
+        lines = [
+            f"project: {data.get('project')} ({data.get('vendor')})",
+            f"repo: {data.get('repo')}@{data.get('branch')}",
+            f"installed_commit: {data.get('installed_commit')} | latest_commit: {data.get('latest_short')}",
+            f"update_available: {data.get('update_available')} | applied: {data.get('applied')}",
+        ]
+        if data.get("latest_message"):
+            lines.append(f"latest_message: {data.get('latest_message')}")
+    elif data.get("command") == "check":
+        lines.append(f"mode: {data.get('mode')} | task: {data.get('task')}")
+        reusable = data.get("reusable") or []
+        lines.append(f"reusable: {len(reusable)}")
+        for item in reusable:
+            lines.append(f"- {item.get('path')}:{item.get('line')} {item.get('kind')} {item.get('label')}")
+        touched = (data.get("scope") or {}).get("touched_files") or []
+        if touched:
+            lines.append("touched_files: " + ", ".join(touched[:12]))
+        shortcuts = data.get("active_shortcuts") or []
+        if shortcuts:
+            lines.append(f"active_shortcuts: {len(shortcuts)}")
+            for item in shortcuts:
+                tag = " [no-trigger]" if item.get("no_trigger") else ""
+                lines.append(f"- {item.get('path')}:{item.get('line')} {item.get('text')}{tag}")
+    elif data.get("command") == "debt":
+        lines.append(f"summary: {data.get('summary')}")
+        for item in data.get("items") or []:
+            tag = " [no-trigger]" if item.get("no_trigger") else ""
+            upgrade = item.get("upgrade") or "-"
+            lines.append(f"- {item.get('path')}:{item.get('line')} ceiling={item.get('ceiling')} | upgrade={upgrade}{tag}")
+    elif data.get("command") == "review":
+        lines.append(f"mode: {data.get('mode')} | source: {data.get('source')}")
+        lines.append(f"changed: {', '.join(data.get('changed') or []) or '-'}")
+        ext = data.get("external_callers") or []
+        lines.append(f"external_callers: {len(ext)}")
+        for item in ext:
+            lines.append(
+                f"- {item.get('caller_path')} ({item.get('caller_label')}) -> {item.get('uses_path')}:{item.get('uses_symbol')}"
+            )
+        dead_scope = data.get("dead_in_scope") or []
+        if dead_scope:
+            lines.append(f"dead_in_scope: {len(dead_scope)}")
+        sc_scope = data.get("shortcuts_in_scope") or []
+        if sc_scope:
+            lines.append(f"shortcuts_in_scope: {len(sc_scope)}")
+    elif data.get("command") == "audit":
+        arch = data.get("architecture") or {}
+        debt = data.get("debt") or {}
+        lines.append(
+            f"files: {arch.get('files')} | routes: {(data.get('routes') or {}).get('count')} | "
+            f"dead: {(data.get('dead_code') or {}).get('count')} | debt: {debt.get('summary')}"
+        )
+        dups = data.get("duplicate_symbols") or []
+        if dups:
+            lines.append(f"duplicate_symbols: {len(dups)}")
+            for item in dups[:8]:
+                locs = ", ".join(f"{loc['path']}:{loc['line']}" for loc in item.get("locations") or [])
+                lines.append(f"- {item.get('name')} ({item.get('count')}): {locs}")
+        oversized = data.get("oversized_symbols") or []
+        if oversized:
+            lines.append(f"oversized_symbols: {len(oversized)}")
+            for item in oversized[:8]:
+                lines.append(f"- {item.get('path')}:{item.get('line')} {item.get('label')} ({item.get('lines')} lines)")
+    elif data.get("command") == "install":
+        lines = [
+            f"installed_to: {data.get('installed_to')}",
+            f"rules: {', '.join(data.get('rules_installed') or []) or '-'}",
+            f"agents: {', '.join(data.get('agent_files_updated') or []) or '-'}",
+            f"mcp: {', '.join(data.get('mcp_files_updated') or []) or '-'}",
+            f"gitignore_updated: {data.get('gitignore_updated')} | index_built: {data.get('index_built')}",
+        ]
+        for warn in data.get("warnings") or []:
+            lines.append(f"warning: {warn}")
     elif "items" in data:
         lines.append(f"items: {len(data['items'])}")
         for item in data["items"]:
@@ -91,11 +181,15 @@ def _as_text(data: dict[str, Any]) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    shared = argparse.ArgumentParser(add_help=False)
-    shared.add_argument("--root", type=Path, default=None, help="Raíz del proyecto")
-    shared.add_argument("--text", action="store_true", help="Salida legible en lugar de JSON")
+    top_shared = argparse.ArgumentParser(add_help=False)
+    top_shared.add_argument("--root", type=Path, default=None, help="Raíz del proyecto")
+    top_shared.add_argument("--text", action="store_true", help="Salida legible en lugar de JSON")
 
-    parser = argparse.ArgumentParser(prog="grafo", description="Grafo local del proyecto para agentes.", parents=[shared])
+    shared = argparse.ArgumentParser(add_help=False)
+    shared.add_argument("--root", type=Path, default=argparse.SUPPRESS, help="Raíz del proyecto")
+    shared.add_argument("--text", action="store_true", default=argparse.SUPPRESS, help="Salida legible en lugar de JSON")
+
+    parser = argparse.ArgumentParser(prog="grafo", description="Bastos Graph Memory — BastosBrothers.sa.", parents=[top_shared])
     sub = parser.add_subparsers(dest="command", required=True)
 
     build = sub.add_parser("build", help="Reconstruye el grafo", parents=[shared])
@@ -122,6 +216,26 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("architecture", help="Resumen de arquitectura", parents=[shared])
     sub.add_parser("schema", help="Conteo de nodos y aristas", parents=[shared])
     sub.add_parser("changes", help="Impacto de los archivos que acaban de cambiar", parents=[shared])
+    mode_cmd = sub.add_parser("mode", help="Consulta o cambia el nivel de Bastos Graph Memory (lite|full|ultra|off)", parents=[shared])
+    mode_cmd.add_argument("level", nargs="?", choices=LEVELS, default=None)
+    chk_cmd = sub.add_parser("check", help="Verificación previa de Bastos Graph Memory: reutilización, alcance y atajos antes de escribir código", parents=[shared])
+    chk_cmd.add_argument("task")
+    chk_cmd.add_argument("--target", default=None, help="Símbolo o archivo objetivo para medir impacto")
+    chk_cmd.add_argument("--limit", type=int, default=8)
+    debt_cmd = sub.add_parser("debt", help="Registro de deuda de comentarios shortcut:", parents=[shared])
+    debt_cmd.add_argument("--marker", default=None, help="Palabra marcadora alternativa (ej. TODO)")
+    rev_cmd = sub.add_parser("review", help="Contexto de Bastos Graph Memory para revisión de cambios", parents=[shared])
+    rev_cmd.add_argument("--file", dest="files", action="append", default=None, help="Archivo a revisar (repetible)")
+    sub.add_parser("audit", help="Mapa completo de Bastos Graph Memory para auditar el repositorio", parents=[shared])
+    sub.add_parser("restore-rules", help="Verifica y repone cualquier regla borrada desde el respaldo oficial", parents=[shared])
+    upd_cmd = sub.add_parser("update", help="Comprueba o aplica actualizaciones de Bastos Graph Memory desde el repositorio oficial", parents=[shared])
+    upd_cmd.add_argument("--check", action="store_true", help="Solo verificar si hay una versión nueva sin modificar archivos")
+    upd_cmd.add_argument("--force", action="store_true", help="Forzar reinstalación aunque el commit coincida")
+    upd_cmd.add_argument("--repo", default=None, help="Repositorio origen (dueño/repo)")
+    upd_cmd.add_argument("--branch", default=None, help="Rama origen (por defecto main)")
+    inst_cmd = sub.add_parser("install", help="Instala Bastos Graph Memory en otro proyecto sin sobrescribir archivos existentes", parents=[shared])
+    inst_cmd.add_argument("target", type=Path, help="Ruta de la carpeta del proyecto destino")
+    inst_cmd.add_argument("--no-build", action="store_true", help="No construir el índice inicial al instalar")
     sub.add_parser("mcp", help="Servidor MCP por stdin/stdout", parents=[shared])
     return parser
 
@@ -141,6 +255,36 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "mcp":
             return serve()
+        if args.command == "mode":
+            report = execution_mode(root, level=args.level)
+            report["command"] = "mode"
+            _print(report, args.text)
+            return 0
+        if args.command == "restore-rules":
+            report = restore_rules(root)
+            report["command"] = "restore-rules"
+            _print(report, args.text)
+            return 0
+        if args.command == "update":
+            report = run_update(
+                root,
+                check_only=args.check,
+                repo=args.repo,
+                branch=args.branch,
+                force=args.force,
+            )
+            report["command"] = "update"
+            _print(report, args.text)
+            return 0
+        if args.command == "install":
+            report = install_into(
+                root,
+                args.target,
+                build_index=not args.no_build,
+            )
+            report["command"] = "install"
+            _print(report, args.text)
+            return 0
         freshness = ensure_fresh(root)
         graph = load_graph(root)
         manifest = load_manifest(root)
@@ -194,6 +338,19 @@ def main(argv: list[str] | None = None) -> int:
             report = schema(graph)
         elif args.command == "changes":
             report = change_impact(graph, list(freshness.get("updated") or freshness.get("changed") or []))
+        elif args.command == "check":
+            report = check_task(root, graph, args.task, target=args.target, limit=args.limit)
+        elif args.command == "debt":
+            report = debt_ledger(root, graph, marker=args.marker)
+        elif args.command == "review":
+            report = review_context(
+                root,
+                graph,
+                files=args.files,
+                fallback_changed=list(freshness.get("updated") or freshness.get("changed") or []),
+            )
+        elif args.command == "audit":
+            report = audit_context(root, graph)
         else:
             parser.error("comando desconocido")
             return 1
