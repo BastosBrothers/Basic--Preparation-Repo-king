@@ -1,0 +1,13 @@
+---
+description: En repositorios públicos, eliminar siempre debates.txt antes de hacer commit o push para proteger privacidad (IPs y datos internos).
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Repositorio público — Eliminación obligatoria de `debates.txt` antes de subir (BastosBrothers.sa)
+
+## Obligatorio cuando el repositorio es público
+1. **Eliminar `debates.txt` antes de subir:** Si el repositorio es **público** (o se va a publicar), siempre antes de hacer `commit` o `push` se debe eliminar el archivo `debates.txt` del árbol de trabajo y del área de staging (y mantenerlo en `.gitignore` del repositorio público) para no exponer IPs del dispositivo, correos ni referencias a proyectos privados.
+2. **Verificación previa al push:** Antes de subir cambios en un repositorio público, confirmar con `git status` que `debates.txt` no exista ni esté pendiente de subirse. Si alguna vez llegó a versionarse, purgarlo del historial antes de hacerlo público.
+3. **Repositorios privados:** En repositorios privados, el registro habitual en `debates.txt` continúa aplicando con normalidad.
+4. **Respeto a reglas previas:** Esta regla nueva complementa la gobernanza sin modificar ni eliminar ninguna regla anterior.

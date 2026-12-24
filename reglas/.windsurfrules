@@ -31,3 +31,6 @@ Este repositorio se utiliza para integrarse en otros proyectos. Si se llega a us
 
 ## Actualización automática de Basic--Preparation-Repo-king (BastosBrothers.sa)
 Todo proyecto que integre este repositorio usa `py -3 -m repo_king install <ruta>` y conserva `repo_king/` junto a `.github/workflows/repo-king-update.yml` para actualizarse automáticamente a la versión más reciente desde `BastosBrothers/Basic--Preparation-Repo-king` (o manualmente con `py -3 -m repo_king update --text`). Detalle: `.cursor/rules/13-repo-king-auto-update.mdc`.
+
+## Repositorio público — Eliminación obligatoria de debates.txt antes de subir (BastosBrothers.sa)
+Si el repositorio es público, siempre antes de hacer commit o push se debe eliminar el archivo `debates.txt` (y mantenerlo fuera de Git en `.gitignore`) para no exponer IPs ni datos internos. En repositorios privados continúa el registro habitual. Detalle: `.cursor/rules/14-debates-repo-publico.mdc`.
